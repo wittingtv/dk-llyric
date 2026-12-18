@@ -1,523 +1,906 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<meta name="theme-color" content="#0b0b0f" />
-<title>محاكاة موقع الربح - iStore Rewards</title>
-<style>
-    :root {
-        --bg: #0b0b0f;
-        --glass: rgba(28, 28, 34, 0.65);
-        --glass-border: rgba(255, 255, 255, 0.1);
-        --text: #ffffff;
-        --subtext: #8e8e93;
-        --accent: #0a84ff;
-        --accent2: #0062d2;
-        --success: #32d74b;
-        --warning: #ff9f0a;
-        --danger: #ff453a;
-        --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-    }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>مختبر الزجاج السائل التفاعلي</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: none;
+        }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-    
-    body {
-        background-color: var(--bg);
-        background-image: 
-            radial-gradient(ellipse 60% 50% at 15% 15%, rgba(10,132,255,0.15) 0%, transparent 65%),
-            radial-gradient(ellipse 55% 45% at 85% 25%, rgba(0,98,210,0.12) 0%, transparent 65%);
-        background-attachment: fixed;
-        color: var(--text);
-        font-family: var(--font);
-        padding-bottom: 80px;
-        overflow-x: hidden;
-    }
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #070b14;
+            color: #f8fafc;
+            overflow: hidden;
+            margin: 0;
+            padding: 0;
+            height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
 
-    /* ====== الترويسة ====== */
-    .header {
-        display: flex; justify-content: space-between; align-items: center;
-        padding: 20px;
-        background: rgba(11, 11, 15, 0.8);
-        backdrop-filter: blur(20px);
-        position: sticky; top: 0; z-index: 100;
-        border-bottom: 1px solid var(--glass-border);
-    }
-    .logo { font-size: 20px; font-weight: 900; background: linear-gradient(135deg, #fff, #8e8e93); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-    .logo span { color: var(--accent); -webkit-text-fill-color: var(--accent); }
-    .reset-btn { background: rgba(255,69,58,0.15); color: var(--danger); border: 1px solid rgba(255,69,58,0.3); padding: 8px 12px; border-radius: 10px; font-weight: bold; font-size: 12px; cursor: pointer; }
+        /* خلفية الأجرام المضيئة لإبراز انكسار الزجاج بوضوح ونقاء */
+        .ambient-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(65px);
+            opacity: 0.65;
+            pointer-events: none;
+            z-index: 0;
+            animation: floatOrb 14s ease-in-out infinite alternate;
+        }
 
-    /* ====== لوحة التحكم ====== */
-    .container { padding: 20px; max-width: 500px; margin: 0 auto; }
-    
-    .balance-card {
-        background: var(--glass);
-        backdrop-filter: blur(20px);
-        border: 1px solid var(--glass-border);
-        border-radius: 24px;
-        padding: 24px;
-        text-align: center;
-        margin-bottom: 24px;
-        box-shadow: 0 10px 30px rgba(0,0,0,0.4);
-        position: relative;
-        overflow: hidden;
-    }
-    .balance-card::before {
-        content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 4px;
-        background: linear-gradient(90deg, var(--accent), var(--success));
-    }
-    .balance-label { font-size: 13px; color: var(--subtext); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1px; }
-    .balance-points { font-size: 42px; font-weight: 900; color: var(--warning); line-height: 1; margin-bottom: 4px; }
-    .balance-points span { font-size: 16px; color: var(--subtext); }
-    
-    .conversion-row { display: flex; justify-content: center; gap: 20px; margin-top: 16px; padding-top: 16px; border-top: 1px dashed var(--glass-border); }
-    .conv-item { display: flex; flex-direction: column; }
-    .conv-item .val { font-size: 18px; font-weight: 800; color: var(--text); }
-    .conv-item .lbl { font-size: 11px; color: var(--subtext); }
-    .conv-item.usd .val { color: var(--success); }
+        @keyframes floatOrb {
+            0% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(30px, -25px) scale(1.08); }
+            100% { transform: translate(-25px, 20px) scale(0.95); }
+        }
 
-    /* ====== الأزرار (Tabs) ====== */
-    .tabs { display: flex; background: var(--glass); border-radius: 14px; padding: 4px; margin-bottom: 20px; border: 1px solid var(--glass-border); }
-    .tab { flex: 1; padding: 10px; text-align: center; font-weight: bold; font-size: 13px; color: var(--subtext); border-radius: 10px; cursor: pointer; transition: 0.2s; }
-    .tab.active { background: var(--accent); color: white; box-shadow: 0 4px 12px rgba(10,132,255,0.4); }
+        /* تأثير الـ Gooey / Metaball للسائل */
+        .liquid-stage {
+            filter: url('#gooey-filter');
+            position: relative;
+            width: 100%;
+            height: 100%;
+        }
 
-    /* ====== المهام ====== */
-    .task-card {
-        background: var(--glass); border: 1px solid var(--glass-border);
-        border-radius: 18px; padding: 16px; margin-bottom: 12px;
-        display: flex; align-items: center; gap: 14px;
-        transition: transform 0.2s;
-    }
-    .task-icon {
-        width: 48px; height: 48px; border-radius: 12px;
-        background: rgba(255,255,255,0.05); display: flex; align-items: center; justify-content: center;
-        font-size: 24px; border: 1px solid rgba(255,255,255,0.1);
-    }
-    .task-info { flex: 1; }
-    .task-title { font-size: 15px; font-weight: 800; margin-bottom: 4px; }
-    .task-reward { font-size: 12px; color: var(--success); font-weight: bold; }
-    
-    .task-btn {
-        background: var(--accent); color: white; border: none;
-        padding: 10px 16px; border-radius: 12px; font-weight: bold; font-size: 13px;
-        cursor: pointer; transition: 0.2s; white-space: nowrap;
-    }
-    .task-btn:disabled { background: #333; color: #888; cursor: not-allowed; }
+        /* مظهر الزجاج السائل النقي */
+        .glass-panel {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.05) 100%);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            box-shadow: 
+                0 10px 30px -5px rgba(0, 0, 0, 0.4),
+                inset 0 1px 1px rgba(255, 255, 255, 0.4),
+                inset 0 -2px 6px rgba(56, 189, 248, 0.15);
+        }
 
-    /* ====== السحب ====== */
-    .withdraw-box { background: var(--glass); border: 1px solid var(--glass-border); border-radius: 20px; padding: 20px; margin-bottom: 20px; }
-    .form-group { margin-bottom: 16px; }
-    .form-group label { display: block; font-size: 13px; color: var(--subtext); margin-bottom: 8px; font-weight: bold; }
-    .form-control {
-        width: 100%; padding: 14px; border-radius: 12px;
-        background: rgba(0,0,0,0.4); border: 1px solid var(--glass-border);
-        color: white; font-family: inherit; font-size: 15px; outline: none;
-    }
-    .form-control:focus { border-color: var(--accent); }
-    .withdraw-btn {
-        width: 100%; padding: 16px; border-radius: 14px;
-        background: linear-gradient(135deg, var(--success), #28a745);
-        color: white; border: none; font-weight: bold; font-size: 16px; cursor: pointer;
-        box-shadow: 0 6px 20px rgba(50, 215, 75, 0.3); margin-top: 10px;
-    }
-    .withdraw-btn:disabled { background: #333; box-shadow: none; color: #888; }
+        /* شريط التمرير المخصص */
+        input[type="range"] {
+            -webkit-appearance: none;
+            background: rgba(255, 255, 255, 0.15);
+            height: 6px;
+            border-radius: 999px;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.8);
+            cursor: pointer;
+            transition: transform 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:active {
+            transform: scale(1.25);
+        }
 
-    /* ====== السجل ====== */
-    .history-item { display: flex; justify-content: space-between; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--glass-border); }
-    .history-item:last-child { border-bottom: none; }
-    .hist-info { display: flex; flex-direction: column; gap: 4px; }
-    .hist-title { font-size: 14px; font-weight: bold; }
-    .hist-date { font-size: 11px; color: var(--subtext); }
-    .hist-amount { font-size: 15px; font-weight: 900; }
-    .hist-amount.plus { color: var(--success); }
-    .hist-amount.minus { color: var(--danger); }
-
-    /* ====== النوافذ المنبثقة ====== */
-    .overlay {
-        position: fixed; inset: 0; background: rgba(0,0,0,0.8);
-        backdrop-filter: blur(10px); display: none; align-items: center; justify-content: center;
-        z-index: 1000; padding: 20px;
-    }
-    .overlay.show { display: flex; animation: fadeIn 0.3s ease; }
-    .modal {
-        background: var(--glass); border: 1px solid var(--glass-border);
-        border-radius: 24px; padding: 30px; text-align: center;
-        width: 100%; max-width: 350px; animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-    }
-    .modal-icon { font-size: 50px; margin-bottom: 16px; }
-    .modal-title { font-size: 20px; font-weight: 900; margin-bottom: 8px; }
-    .modal-text { font-size: 14px; color: var(--subtext); margin-bottom: 24px; }
-    
-    .spinner { width: 40px; height: 40px; border: 3px solid rgba(255,255,255,0.1); border-top-color: var(--accent); border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 16px; }
-
-    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-    @keyframes popIn { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: scale(1); } }
-    @keyframes spin { to { transform: rotate(360deg); } }
-
-    /* إخفاء العناصر اللي ماشي في التاب النشط */
-    .tab-content { display: none; }
-    .tab-content.active { display: block; animation: fadeIn 0.3s ease; }
-</style>
+        /* شريط التنقل السفلي المتدرج الانتفاخ */
+        .nav-wave-container {
+            position: relative;
+            width: 100%;
+            max-width: 440px;
+            margin: 0 auto;
+            padding: 0 12px 16px 12px;
+            z-index: 30;
+        }
+    </style>
 </head>
 <body>
 
-    <!-- الترويسة -->
-    <div class="header">
-        <div class="logo">iStore <span>Rewards</span></div>
-        <button class="reset-btn" onclick="resetApp()">🔄 تصفير</button>
-    </div>
+    <!-- مرشح SVG لدمج القطرات السائلة وتكوين التوتر السطحي للماء -->
+    <svg style="position: absolute; width: 0; height: 0;" aria-hidden="true">
+        <defs>
+            <filter id="gooey-filter">
+                <feGaussianBlur in="SourceGraphic" stdDeviation="9" result="blur" />
+                <feColorMatrix in="blur" mode="matrix" values="
+                    1 0 0 0 0  
+                    0 1 0 0 0  
+                    0 0 1 0 0  
+                    0 0 0 22 -9" result="goo" />
+                <feComposite in="SourceGraphic" in2="goo" operator="atop"/>
+            </filter>
+        </defs>
+    </svg>
 
-    <div class="container">
-        
-        <!-- بطاقة الرصيد -->
-        <div class="balance-card">
-            <div class="balance-label">رصيدك الحالي (محاكاة)</div>
-            <div class="balance-points" id="balancePoints">0 <span>نقطة</span></div>
-            <div class="conversion-row">
-                <div class="conv-item usd">
-                    <span class="val" id="balanceUsd">$0.00</span>
-                    <span class="lbl">دولار</span>
-                </div>
-                <div class="conv-item">
-                    <span class="val" id="balanceDzd">0.00 دج</span>
-                    <span class="lbl">دينار جزائري</span>
-                </div>
-            </div>
-        </div>
+    <!-- خلفية ملونة ناعمة لإظهار شفافية الزجاج -->
+    <div class="ambient-orb w-72 h-72 bg-cyan-500 top-[-40px] right-[-30px]"></div>
+    <div class="ambient-orb w-80 h-80 bg-indigo-600 bottom-[15%] left-[-50px]" style="animation-delay: -4s;"></div>
+    <div class="ambient-orb w-64 h-64 bg-fuchsia-500 top-[35%] right-[15%]" style="animation-delay: -8s; opacity: 0.4;"></div>
 
-        <!-- التبويبات -->
-        <div class="tabs">
-            <div class="tab active" onclick="switchTab('tasks', this)">🎯 المهام</div>
-            <div class="tab" onclick="switchTab('withdraw', this)">💸 السحب</div>
-            <div class="tab" onclick="switchTab('history', this)">📜 السجل</div>
-        </div>
-
-        <!-- قسم المهام -->
-        <div id="tab-tasks" class="tab-content active">
-            <div class="task-card">
-                <div class="task-icon">📺</div>
-                <div class="task-info">
-                    <div class="task-title">مشاهدة فيديو إعلاني</div>
-                    <div class="task-reward">+50 نقطة</div>
-                </div>
-                <button class="task-btn" onclick="doTask('watch_ad', 50, 'مشاهدة فيديو')">ابدأ</button>
-            </div>
-            
-            <div class="task-card">
-                <div class="task-icon">📝</div>
-                <div class="task-info">
-                    <div class="task-title">إكمال استبيان قصير</div>
-                    <div class="task-reward">+150 نقطة</div>
-                </div>
-                <button class="task-btn" onclick="doTask('survey', 150, 'إكمال استبيان')">ابدأ</button>
+    <!-- الشريط العلوي: العنوان وأدوات التحكم -->
+    <header class="relative z-30 pt-4 px-4 flex flex-col gap-3 max-w-xl mx-auto w-full">
+        <div class="glass-panel rounded-2xl p-3.5 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div class="text-center sm:text-right">
+                <h1 class="text-base sm:text-lg font-extrabold bg-gradient-to-l from-cyan-300 via-white to-indigo-200 bg-clip-text text-transparent">
+                    مختبر فيزياء الزجاج السائل 💧
+                </h1>
+                <p id="status-hint" class="text-xs text-slate-300 mt-0.5">
+                    انقر نقرة سريعة للتموج، أو اسحب الزر باستمرار لتفتيته!
+                </p>
             </div>
 
-            <div class="task-card">
-                <div class="task-icon">🎮</div>
-                <div class="task-info">
-                    <div class="task-title">تحميل وتجربة لعبة</div>
-                    <div class="task-reward">+500 نقطة</div>
-                </div>
-                <button class="task-btn" onclick="doTask('game', 500, 'تحميل لعبة')">ابدأ</button>
-            </div>
-
-            <div class="task-card">
-                <div class="task-icon">📅</div>
-                <div class="task-info">
-                    <div class="task-title">تسجيل الدخول اليومي</div>
-                    <div class="task-reward">+20 نقطة</div>
-                </div>
-                <button class="task-btn" onclick="doTask('daily', 20, 'دخول يومي')">استلم</button>
+            <!-- التحكم بمدة الانفجار -->
+            <div class="flex items-center gap-3 bg-slate-900/50 px-3 py-2 rounded-xl border border-white/10 w-full sm:w-auto justify-between">
+                <span class="text-xs text-cyan-200 font-semibold whitespace-nowrap">مدة الانفجار:</span>
+                <input type="range" id="burst-duration-slider" min="2" max="5" step="0.5" value="3" class="w-24">
+                <span id="burst-duration-val" class="text-xs font-bold text-white w-9 text-center">3.0ث</span>
             </div>
         </div>
+    </header>
 
-        <!-- قسم السحب -->
-        <div id="tab-withdraw" class="tab-content">
-            <div class="withdraw-box">
-                <div style="font-size: 13px; color: var(--subtext); margin-bottom: 16px; background: rgba(10,132,255,0.1); padding: 10px; border-radius: 10px; border: 1px solid rgba(10,132,255,0.2);">
-                    💡 <b>قاعدة التحويل (محاكاة):</b><br>
-                    1000 نقطة = 1.00 دولار<br>
-                    1.00 دولار = 140.00 دينار جزائري
-                </div>
-
-                <div class="form-group">
-                    <label>طريقة السحب</label>
-                    <select class="form-control" id="withdrawMethod">
-                        <option value="baridimob">BaridiMob</option>
-                        <option value="ccp">CCP (بريد الجزائر)</option>
-                    </select>
-                </div>
-
-                <div class="form-group">
-                    <label>رقم الحساب / الحساب البريدي</label>
-                    <input type="text" class="form-control" id="withdrawAccount" placeholder="أدخل رقم الحساب...">
-                </div>
-
-                <div class="form-group">
-                    <label>المبلغ المطلوب (بالنقاط)</label>
-                    <input type="number" class="form-control" id="withdrawAmount" placeholder="مثال: 5000 (الحد الأدنى 5000 نقطة)" min="5000">
-                </div>
-
-                <button class="withdraw-btn" id="withdrawBtn" onclick="processWithdraw()">طلب السحب 💸</button>
-            </div>
+    <!-- منطقة التفاعل الرئيسية (Canvas للزر السائل والقطرات) -->
+    <main class="relative flex-1 w-full flex items-center justify-center overflow-hidden z-10" id="canvas-wrapper">
+        <!-- طبقة السائل المندمج (Metaballs) -->
+        <div class="liquid-stage" id="liquid-stage">
+            <canvas id="liquid-canvas"></canvas>
         </div>
 
-        <!-- قسم السجل -->
-        <div id="tab-history" class="tab-content">
-            <div class="withdraw-box" style="padding: 0 20px;">
-                <div id="historyList">
-                    <div style="text-align: center; color: var(--subtext); padding: 20px;">لا توجد عمليات سابقة.</div>
-                </div>
-            </div>
+        <!-- طبقة الإضاءة الزجاجية الحادة والأيقونة فوق السائل -->
+        <canvas id="overlay-canvas" class="absolute inset-0 pointer-events-none"></canvas>
+
+        <!-- مؤشر التوتر الدائري أثناء السحب -->
+        <div id="tension-badge" class="pointer-events-none absolute top-4 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-full glass-panel text-xs font-bold text-cyan-200 opacity-0 transition-opacity duration-200 flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
+            <span id="tension-text">جاري سحب قطرة الماء...</span>
         </div>
+    </main>
 
-    </div>
-
-    <!-- نافذة المعالجة (Loading) -->
-    <div class="overlay" id="loadingOverlay">
-        <div class="modal">
-            <div class="spinner"></div>
-            <div class="modal-title" id="loadingTitle">جاري المعالجة...</div>
-            <div class="modal-text" id="loadingText">الرجاء الانتظار</div>
+    <!-- القسم السفلي: نموذج القائمة السفلية المتدرجة الانتفاخ (فكرتك الأولى) -->
+    <footer class="nav-wave-container">
+        <div class="text-center mb-2">
+            <span class="text-[11px] text-slate-300/90 bg-white/5 px-3 py-1 rounded-full border border-white/10">
+                نموذج القائمة السفلية: انتفاخ تدريجي للمنتصف + تدفق الموجة للجانبين عند الضغط
+            </span>
         </div>
-    </div>
-
-    <!-- نافذة النجاح -->
-    <div class="overlay" id="successOverlay" onclick="closeModal('successOverlay')">
-        <div class="modal">
-            <div class="modal-icon" id="successIcon">🎉</div>
-            <div class="modal-title" id="successTitle">نجاح!</div>
-            <div class="modal-text" id="successText">تمت العملية بنجاح</div>
-            <button class="task-btn" style="width: 100%; padding: 14px; background: var(--success);" onclick="closeModal('successOverlay')">حسناً</button>
+        <div class="relative h-20 flex items-end justify-center" id="bottom-nav-wrapper">
+            <canvas id="nav-canvas" class="w-full h-full rounded-3xl cursor-pointer"></canvas>
         </div>
-    </div>
+    </footer>
 
-<script>
-    // ==========================================
-    // 1. إعدادات النظام (Configuration)
-    // ==========================================
-    const CONFIG = {
-        POINTS_PER_USD: 1000,       // 1000 نقطة = 1 دولار
-        USD_TO_DZD: 140,            // 1 دولار = 140 دج
-        MIN_WITHDRAW_POINTS: 5000   // الحد الأدنى للسحب = 5000 نقطة (5 دولار)
-    };
+    <script>
+        /**
+         * نظام الصوت التفاعلي الخفيف (Web Audio API) لمحاكاة صوت قطرات الماء والتموج
+         * يعمل تلقائياً عند أول تفاعل للمستخدم بدون أي ملفات خارجية
+         */
+        class WaterSoundEngine {
+            constructor() {
+                this.ctx = null;
+            }
 
-    // ==========================================
-    // 2. حالة التطبيق (State)
-    // ==========================================
-    let state = {
-        points: 0,
-        history: []
-    };
+            init() {
+                if (!this.ctx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    if (AudioContext) this.ctx = new AudioContext();
+                }
+                if (this.ctx && this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
 
-    // ==========================================
-    // 3. التهيئة (Initialization)
-    // ==========================================
-    function init() {
-        const saved = localStorage.getItem('istore_sim_state');
-        if (saved) {
-            state = JSON.parse(saved);
-        }
-        updateUI();
-    }
+            // صوت تموج ناعم عند النقرة
+            playRipple() {
+                try {
+                    this.init();
+                    if (!this.ctx) return;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sine';
+                    const now = this.ctx.currentTime;
+                    osc.frequency.setValueAtTime(320, now);
+                    osc.frequency.exponentialRampToValueAtTime(680, now + 0.14);
+                    gain.gain.setValueAtTime(0.12, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.17);
+                } catch (e) {}
+            }
 
-    function saveState() {
-        localStorage.setItem('istore_sim_state', JSON.stringify(state));
-    }
+            // صوت انفصال قطرة صغيرة
+            playDrop() {
+                try {
+                    this.init();
+                    if (!this.ctx) return;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sine';
+                    const now = this.ctx.currentTime;
+                    const baseFreq = 500 + Math.random() * 350;
+                    osc.frequency.setValueAtTime(baseFreq, now);
+                    osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.6, now + 0.08);
+                    gain.gain.setValueAtTime(0.06, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.1);
+                } catch (e) {}
+            }
 
-    // ==========================================
-    // 4. تحديث الواجهة (UI Updates)
-    // ==========================================
-    function updateUI() {
-        // حساب الأرقام
-        const usd = state.points / CONFIG.POINTS_PER_USD;
-        const dzd = usd * CONFIG.USD_TO_DZD;
-
-        // تحديث بطاقة الرصيد
-        document.getElementById('balancePoints').innerHTML = `${state.points.toLocaleString()} <span>نقطة</span>`;
-        document.getElementById('balanceUsd').innerText = `$${usd.toFixed(2)}`;
-        document.getElementById('balanceDzd').innerText = `${dzd.toLocaleString('ar-DZ', {minimumFractionDigits: 2, maximumFractionDigits: 2})} دج`;
-
-        // تفعيل/تعطيل زر السحب
-        const withdrawBtn = document.getElementById('withdrawBtn');
-        if (state.points >= CONFIG.MIN_WITHDRAW_POINTS) {
-            withdrawBtn.disabled = false;
-        } else {
-            withdrawBtn.disabled = true;
+            // صوت انفجار وتناثر القطرات
+            playShatter() {
+                try {
+                    this.init();
+                    if (!this.ctx) return;
+                    for (let i = 0; i < 6; i++) {
+                        setTimeout(() => this.playDrop(), i * 25);
+                    }
+                } catch (e) {}
+            }
         }
 
-        // رسم السجل
-        renderHistory();
-    }
+        const sound = new WaterSoundEngine();
 
-    function renderHistory() {
-        const list = document.getElementById('historyList');
-        if (state.history.length === 0) {
-            list.innerHTML = '<div style="text-align: center; color: var(--subtext); padding: 20px;">لا توجد عمليات سابقة.</div>';
-            return;
-        }
+        /**
+         * الجزء الأول: زر الرجوع الزجاجي السائل (التمدد، التفتت، الانفجار، وإعادة التشكل)
+         */
+        const wrapper = document.getElementById('canvas-wrapper');
+        const liquidCanvas = document.getElementById('liquid-canvas');
+        const overlayCanvas = document.getElementById('overlay-canvas');
+        const lCtx = liquidCanvas.getContext('2d');
+        const oCtx = overlayCanvas.getContext('2d');
 
-        list.innerHTML = '';
-        // عرض السجل من الأحدث للأقدم
-        [...state.history].reverse().forEach(item => {
-            const div = document.createElement('div');
-            div.className = 'history-item';
-            const sign = item.type === 'earn' ? '+' : '-';
-            const colorClass = item.type === 'earn' ? 'plus' : 'minus';
-            const amountStr = item.type === 'earn' ? `${item.amount} نقطة` : `${item.amount} دج`;
+        const slider = document.getElementById('burst-duration-slider');
+        const sliderVal = document.getElementById('burst-duration-val');
+        const statusHint = document.getElementById('status-hint');
+        const tensionBadge = document.getElementById('tension-badge');
+        const tensionText = document.getElementById('tension-text');
 
-            div.innerHTML = `
-                <div class="hist-info">
-                    <div class="hist-title">${item.title}</div>
-                    <div class="hist-date">${item.date}</div>
-                </div>
-                <div class="hist-amount ${colorClass}">${sign}${amountStr}</div>
-            `;
-            list.appendChild(div);
+        let maxHoldDuration = 3.0; // بالثواني
+        slider.addEventListener('input', (e) => {
+            maxHoldDuration = parseFloat(e.target.value);
+            sliderVal.textContent = maxHoldDuration.toFixed(1) + 'ث';
         });
-    }
 
-    // ==========================================
-    // 5. منطق المهام (Task Logic)
-    // ==========================================
-    function doTask(taskId, points, title) {
-        // محاكاة تحميل المهمة
-        document.getElementById('loadingTitle').innerText = "جاري تنفيذ المهمة...";
-        document.getElementById('loadingText').innerText = "الرجاء الانتظار بينما نتحقق من إكمالك للمهمة.";
-        document.getElementById('loadingOverlay').classList.add('show');
+        let width = 0, height = 0, dpr = 1;
+        let anchorX = 0, anchorY = 0;
 
-        // زر المهمة يتعطل مؤقتاً
-        const btn = event.target;
-        btn.disabled = true;
+        // حالة الزر الرئيسية
+        const buttonState = {
+            x: 0,
+            y: 0,
+            vx: 0,
+            vy: 0,
+            baseRadius: 46,
+            currentRadius: 46,
+            isDragging: false,
+            dragStartTime: 0,
+            holdProgress: 0, // من 0 إلى 1
+            state: 'IDLE', // IDLE | DRAGGING | SHATTERED | REFORMING
+            shatterTimer: 0,
+            pressScale: 1,
+            wobblePhase: 0
+        };
 
-        setTimeout(() => {
-            // إضافة النقاط
-            state.points += points;
-            
-            // إضافة للسجل
-            const now = new Date();
-            state.history.push({
-                type: 'earn',
-                title: title,
-                amount: points,
-                date: now.toLocaleDateString('ar-DZ') + ' ' + now.toLocaleTimeString('ar-DZ', {hour: '2-digit', minute:'2-digit'})
+        // مصفوفات القطرات والتموجات
+        let droplets = [];      // القطرات المتناثرة أو المنفصلة
+        let bridgeBlobs = [];   // قطرات الجسر السائل بين المركز ومكان السحب
+        let ripples = [];       // موجات التموج السريعة
+
+        function resizeMainCanvas() {
+            const rect = wrapper.getBoundingClientRect();
+            dpr = Math.min(window.devicePixelRatio || 1, 2);
+            width = rect.width;
+            height = rect.height;
+
+            liquidCanvas.width = width * dpr;
+            liquidCanvas.height = height * dpr;
+            liquidCanvas.style.width = width + 'px';
+            liquidCanvas.style.height = height + 'px';
+
+            overlayCanvas.width = width * dpr;
+            overlayCanvas.height = height * dpr;
+            overlayCanvas.style.width = width + 'px';
+            overlayCanvas.style.height = height + 'px';
+
+            lCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            oCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            anchorX = width / 2;
+            anchorY = height / 2;
+
+            if (buttonState.state === 'IDLE') {
+                buttonState.x = anchorX;
+                buttonState.y = anchorY;
+            }
+        }
+
+        window.addEventListener('resize', resizeMainCanvas);
+        resizeMainCanvas();
+
+        // إضافة موجة تموج عند الضغط أو التحرير
+        function spawnRipple(x, y, maxR = 140, speed = 7) {
+            ripples.push({
+                x,
+                y,
+                r: buttonState.currentRadius * 0.7,
+                maxR,
+                alpha: 0.85,
+                speed
+            });
+        }
+
+        // توليد قطرة منفصلة أثناء السحب
+        function spawnDetachDroplet(x, y, vx, vy, radius) {
+            droplets.push({
+                x,
+                y,
+                vx,
+                vy,
+                radius,
+                targetX: anchorX,
+                targetY: anchorY,
+                life: 1.0,
+                isReformParticle: false
+            });
+            sound.playDrop();
+        }
+
+        // تفجير الزر إلى عشرات القطرات السائلة
+        function triggerShatter() {
+            buttonState.state = 'SHATTERED';
+            buttonState.isDragging = false;
+            buttonState.shatterTimer = 0;
+            tensionBadge.style.opacity = '0';
+            statusHint.textContent = 'تفتت السائل إلى قطرات! سيعود للتشكل تلقائياً...';
+            sound.playShatter();
+
+            const count = 34;
+            for (let i = 0; i < count; i++) {
+                const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+                const speed = 3.5 + Math.random() * 8.5;
+                const r = 6 + Math.random() * 14;
+                droplets.push({
+                    x: buttonState.x + (Math.random() - 0.5) * 20,
+                    y: buttonState.y + (Math.random() - 0.5) * 20,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    radius: r,
+                    targetX: anchorX + (Math.random() - 0.5) * 14,
+                    targetY: anchorY + (Math.random() - 0.5) * 14,
+                    life: 1.0,
+                    isReformParticle: true
+                });
+            }
+
+            spawnRipple(buttonState.x, buttonState.y, 190, 8);
+            buttonState.currentRadius = 0;
+        }
+
+        // التعامل مع اللمس والماوس للزر
+        function getPointerPos(e) {
+            const rect = wrapper.getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            return {
+                x: clientX - rect.left,
+                y: clientY - rect.top
+            };
+        }
+
+        function onPointerDown(e) {
+            if (buttonState.state === 'SHATTERED' || buttonState.state === 'REFORMING') return;
+            const pos = getPointerPos(e);
+            const dist = Math.hypot(pos.x - buttonState.x, pos.y - buttonState.y);
+
+            if (dist <= buttonState.baseRadius * 1.45) {
+                buttonState.isDragging = true;
+                buttonState.state = 'DRAGGING';
+                buttonState.dragStartTime = performance.now();
+                buttonState.holdProgress = 0;
+                buttonState.pressScale = 0.88;
+                buttonState.wobblePhase = 0;
+
+                // تموج فوري خفيف عند اللمس
+                spawnRipple(buttonState.x, buttonState.y, 135, 7.5);
+                sound.playRipple();
+            }
+        }
+
+        function onPointerMove(e) {
+            if (!buttonState.isDragging || buttonState.state !== 'DRAGGING') return;
+            const pos = getPointerPos(e);
+            buttonState.x = pos.x;
+            buttonState.y = pos.y;
+        }
+
+        function onPointerUp() {
+            if (!buttonState.isDragging) return;
+            const heldSeconds = (performance.now() - buttonState.dragStartTime) / 1000;
+            buttonState.isDragging = false;
+            tensionBadge.style.opacity = '0';
+
+            if (buttonState.state === 'DRAGGING') {
+                buttonState.state = 'IDLE';
+                // إذا كانت نقرة سريعة، أطلق موجة تدفق إضافية
+                if (heldSeconds < 0.35) {
+                    spawnRipple(buttonState.x, buttonState.y, 165, 9);
+                    buttonState.wobblePhase = Math.PI * 2;
+                    statusHint.textContent = 'تموج سريع! جرب الضغط المطول والسحب لتفتيت الزر.';
+                } else {
+                    statusHint.textContent = 'عاد السائل لمكانه بمرونة! اسحبه لمدة أطول ليتفجر.';
+                }
+            }
+        }
+
+        wrapper.addEventListener('mousedown', onPointerDown);
+        window.addEventListener('mousemove', onPointerMove);
+        window.addEventListener('mouseup', onPointerUp);
+
+        wrapper.addEventListener('touchstart', onPointerDown, { passive: true });
+        window.addEventListener('touchmove', onPointerMove, { passive: true });
+        window.addEventListener('touchend', onPointerUp);
+
+        let lastDropSpawnTime = 0;
+
+        // حلقة التحديث الفيزيائي والرسم للزر
+        function updateAndDrawMain(now) {
+            lCtx.clearRect(0, 0, width, height);
+            oCtx.clearRect(0, 0, width, height);
+
+            const dx = buttonState.x - anchorX;
+            const dy = buttonState.y - anchorY;
+            const dragDist = Math.hypot(dx, dy);
+
+            // 1. تحديث حالة السحب والتفتت التدريجي
+            if (buttonState.state === 'DRAGGING') {
+                const elapsed = (now - buttonState.dragStartTime) / 1000;
+                // التقدم يعتمد على الوقت + مسافة السحب
+                const distFactor = Math.min(dragDist / 160, 1.35);
+                buttonState.holdProgress = Math.min(elapsed / maxHoldDuration, 1);
+
+                // إظهار شارة التوتر
+                if (elapsed > 0.25) {
+                    tensionBadge.style.opacity = '1';
+                    const pct = Math.round(buttonState.holdProgress * 100);
+                    tensionText.textContent = `توتر سطحي: ${pct}% — استمر بالسحب للتفتيت`;
+                }
+
+                // كلما زاد السحب، ينكمش الزر الرئيسي قليلاً وتتفتت منه قطرات صغيرة
+                const shrinkRatio = Math.min(dragDist / 380, 0.38) + buttonState.holdProgress * 0.22;
+                buttonState.currentRadius = buttonState.baseRadius * (1 - shrinkRatio);
+                buttonState.pressScale += (1.04 - buttonState.pressScale) * 0.15;
+
+                // توليد قطرات تتفتت على طول مسار السحب
+                const spawnInterval = Math.max(65, 190 - buttonState.holdProgress * 120);
+                if (dragDist > 35 && now - lastDropSpawnTime > spawnInterval) {
+                    lastDropSpawnTime = now;
+                    const t = 0.25 + Math.random() * 0.55;
+                    const px = anchorX + dx * t + (Math.random() - 0.5) * 18;
+                    const py = anchorY + dy * t + (Math.random() - 0.5) * 18;
+                    const perpAngle = Math.atan2(dy, dx) + (Math.random() > 0.5 ? Math.PI / 2 : -Math.PI / 2);
+                    const scatterSpeed = 0.8 + Math.random() * 2.2;
+                    spawnDetachDroplet(
+                        px,
+                        py,
+                        Math.cos(perpAngle) * scatterSpeed,
+                        Math.sin(perpAngle) * scatterSpeed,
+                        4 + Math.random() * 7
+                    );
+                }
+
+                // الوصول لنقطة الانفجار العفوي
+                if (buttonState.holdProgress >= 1) {
+                    triggerShatter();
+                }
+            } else if (buttonState.state === 'IDLE') {
+                // عودة مرنة (Spring Physics) للمركز
+                const springK = 0.14;
+                const damping = 0.74;
+                const ax = (anchorX - buttonState.x) * springK;
+                const ay = (anchorY - buttonState.y) * springK;
+                buttonState.vx = (buttonState.vx + ax) * damping;
+                buttonState.vy = (buttonState.vy + ay) * damping;
+                buttonState.x += buttonState.vx;
+                buttonState.y += buttonState.vy;
+
+                buttonState.currentRadius += (buttonState.baseRadius - buttonState.currentRadius) * 0.15;
+                buttonState.pressScale += (1 - buttonState.pressScale) * 0.18;
+                if (buttonState.wobblePhase > 0.01) {
+                    buttonState.wobblePhase *= 0.88;
+                }
+            } else if (buttonState.state === 'SHATTERED') {
+                buttonState.shatterTimer += 1 / 60;
+                // بعد 0.85 ثانية من التناثر، تبدأ القطرات بالتجمع نحو المركز
+                if (buttonState.shatterTimer > 0.85) {
+                    buttonState.state = 'REFORMING';
+                    buttonState.x = anchorX;
+                    buttonState.y = anchorY;
+                    statusHint.textContent = 'تتجمع القطرات ويعود الزر للتشكل بتموج ناعم...';
+                }
+            } else if (buttonState.state === 'REFORMING') {
+                // نمو الزر تدريجياً مع التحام القطرات
+                buttonState.currentRadius += (buttonState.baseRadius - buttonState.currentRadius) * 0.12;
+                const remaining = droplets.filter(d => d.isReformParticle).length;
+                if (remaining === 0 && Math.abs(buttonState.currentRadius - buttonState.baseRadius) < 1.5) {
+                    buttonState.state = 'IDLE';
+                    buttonState.currentRadius = buttonState.baseRadius;
+                    buttonState.wobblePhase = Math.PI * 1.5;
+                    spawnRipple(anchorX, anchorY, 150, 7);
+                    sound.playRipple();
+                    statusHint.textContent = 'عاد الزر مكتملًا! انقر للتموج أو اسحبه مجدداً.';
+                }
+            }
+
+            // 2. رسم الجسر السائل (Metaball Neck) بين النقطة الأصلية ومكان السحب
+            if (buttonState.state === 'DRAGGING' && dragDist > 12 && dragDist < 230) {
+                const steps = 7;
+                const tensionFade = Math.max(0, 1 - dragDist / 230);
+                for (let i = 0; i <= steps; i++) {
+                    const t = i / steps;
+                    const bx = anchorX + dx * t;
+                    const by = anchorY + dy * t;
+                    // شكل خصر نحيف في المنتصف يحاكي تمدد قطرة الماء
+                    const waist = Math.sin(t * Math.PI);
+                    const r = (buttonState.currentRadius * (1 - waist * 0.62)) * (0.45 + tensionFade * 0.55);
+                    if (r > 3) {
+                        drawLiquidBlob(lCtx, bx, by, r, 0.92);
+                    }
+                }
+            }
+
+            // 3. تحديث ورسم القطرات المنفصلة والمتناثرة
+            for (let i = droplets.length - 1; i >= 0; i--) {
+                const d = droplets[i];
+                if (d.isReformParticle) {
+                    if (buttonState.state === 'SHATTERED') {
+                        // طفو وتباطؤ ناعم في الهواء
+                        d.x += d.vx;
+                        d.y += d.vy;
+                        d.vx *= 0.92;
+                        d.vy *= 0.92;
+                    } else if (buttonState.state === 'REFORMING') {
+                        // انجذاب مغناطيسي سائل نحو المركز
+                        d.x += (anchorX - d.x) * 0.14;
+                        d.y += (anchorY - d.y) * 0.14;
+                        const distToCenter = Math.hypot(anchorX - d.x, anchorY - d.y);
+                        if (distToCenter < buttonState.currentRadius * 0.75) {
+                            droplets.splice(i, 1);
+                            continue;
+                        }
+                    }
+                } else {
+                    // قطرات التفتت أثناء السحب: تتلاشى أو تنجذب للمركز بعد ترك الزر
+                    d.x += d.vx;
+                    d.y += d.vy;
+                    d.vx *= 0.94;
+                    d.vy *= 0.94;
+                    if (buttonState.state === 'IDLE') {
+                        d.x += (anchorX - d.x) * 0.12;
+                        d.y += (anchorY - d.y) * 0.12;
+                        d.radius *= 0.93;
+                    } else {
+                        d.radius *= 0.975;
+                    }
+                    if (d.radius < 1.8) {
+                        droplets.splice(i, 1);
+                        continue;
+                    }
+                }
+
+                drawLiquidBlob(lCtx, d.x, d.y, d.radius, 0.95);
+            }
+
+            // 4. رسم جسم الزر السائل الرئيسي
+            if (buttonState.currentRadius > 1) {
+                const wobbleX = Math.sin(now * 0.025) * buttonState.wobblePhase * 2.2;
+                const wobbleY = Math.cos(now * 0.025) * buttonState.wobblePhase * 2.2;
+                const r = buttonState.currentRadius * buttonState.pressScale;
+
+                drawLiquidBlob(lCtx, buttonState.x + wobbleX * 0.3, buttonState.y + wobbleY * 0.3, r, 1);
+
+                // رسم الطبقة الزجاجية الحادة واللمعان وأيقونة الرجوع (<) على الطبقة العلوية
+                drawGlassOverlay(oCtx, buttonState.x, buttonState.y, r, buttonState.holdProgress);
+            }
+
+            // 5. رسم موجات التموج السريعة (Ripples)
+            for (let i = ripples.length - 1; i >= 0; i--) {
+                const rp = ripples[i];
+                rp.r += rp.speed;
+                rp.alpha *= 0.92;
+                if (rp.alpha < 0.02 || rp.r >= rp.maxR) {
+                    ripples.splice(i, 1);
+                    continue;
+                }
+
+                oCtx.save();
+                oCtx.beginPath();
+                oCtx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+                oCtx.strokeStyle = `rgba(186, 230, 253, ${rp.alpha})`;
+                oCtx.lineWidth = 2.5;
+                oCtx.stroke();
+                oCtx.restore();
+            }
+
+            requestAnimationFrame(updateAndDrawMain);
+        }
+
+        // دالة رسم كتلة السائل داخل طبقة الـ Gooey
+        function drawLiquidBlob(ctx, x, y, radius, alpha) {
+            const grad = ctx.createRadialGradient(
+                x - radius * 0.3, y - radius * 0.3, radius * 0.1,
+                x, y, radius
+            );
+            grad.addColorStop(0, `rgba(224, 242, 254, ${0.75 * alpha})`);
+            grad.addColorStop(0.55, `rgba(56, 189, 248, ${0.52 * alpha})`);
+            grad.addColorStop(1, `rgba(99, 102, 241, ${0.65 * alpha})`);
+
+            ctx.beginPath();
+            ctx.arc(x, y, radius, 0, Math.PI * 2);
+            ctx.fillStyle = grad;
+            ctx.fill();
+        }
+
+        // دالة رسم الانعكاس الزجاجي النقي وأيقونة الرجوع
+        function drawGlassOverlay(ctx, x, y, radius, progress) {
+            ctx.save();
+
+            // إطار زجاجي خارجي ناعم
+            ctx.beginPath();
+            ctx.arc(x, y, radius, 0, Math.PI * 2);
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+
+            // لمعة علوية تحاكي انعكاس الضوء على قطرة الماء
+            ctx.beginPath();
+            ctx.ellipse(x - radius * 0.25, y - radius * 0.32, radius * 0.38, radius * 0.18, -Math.PI / 5, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+            ctx.fill();
+
+            // حلقة تقدم التوتر السطحي أثناء السحب
+            if (progress > 0.02) {
+                ctx.beginPath();
+                ctx.arc(x, y, radius + 6, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * progress);
+                ctx.strokeStyle = progress > 0.75 ? '#f43f5e' : '#38bdf8';
+                ctx.lineWidth = 3;
+                ctx.lineCap = 'round';
+                ctx.stroke();
+            }
+
+            // رسم سهم الرجوع (<) في المنتصف
+            if (radius > 16) {
+                const iconScale = radius / buttonState.baseRadius;
+                ctx.translate(x, y);
+                ctx.scale(iconScale, iconScale);
+                ctx.beginPath();
+                ctx.moveTo(5, -11);
+                ctx.lineTo(-6, 0);
+                ctx.lineTo(5, 11);
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 3.5;
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+                ctx.shadowColor = 'rgba(0, 0, 0, 0.35)';
+                ctx.shadowBlur = 6;
+                ctx.stroke();
+            }
+
+            ctx.restore();
+        }
+
+        requestAnimationFrame(updateAndDrawMain);
+
+        /**
+         * الجزء الثاني: القائمة السفلية المتدرجة الانتفاخ نحو المنتصف + تأثير العوم وتدفق الموجة
+         */
+        const navCanvas = document.getElementById('nav-canvas');
+        const nCtx = navCanvas.getContext('2d');
+        const navWrapper = document.getElementById('bottom-nav-wrapper');
+
+        let navW = 0, navH = 0;
+        const navItems = [
+            { label: 'الرئيسية', icon: 'home' },
+            { label: 'اكتشف', icon: 'compass' },
+            { label: 'إنشاء', icon: 'plus', isCenter: true },
+            { label: 'الرسائل', icon: 'chat' },
+            { label: 'حسابي', icon: 'user' }
+        ];
+
+        let activeTabIndex = 2;
+        let navWave = {
+            active: false,
+            originX: 0,
+            radius: 0,
+            alpha: 0,
+            floatOffset: 0, // تأثير العوم عند الضغط
+            pressedIndex: -1
+        };
+
+        function resizeNavCanvas() {
+            const rect = navWrapper.getBoundingClientRect();
+            navW = rect.width;
+            navH = rect.height;
+            navCanvas.width = navW * dpr;
+            navCanvas.height = navH * dpr;
+            nCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        window.addEventListener('resize', resizeNavCanvas);
+        resizeNavCanvas();
+
+        navCanvas.addEventListener('pointerdown', (e) => {
+            const rect = navCanvas.getBoundingClientRect();
+            const clickX = e.clientX - rect.left;
+            const slotW = navW / navItems.length;
+            const idx = Math.floor(clickX / slotW);
+
+            if (idx >= 0 && idx < navItems.length) {
+                activeTabIndex = idx;
+                navWave.active = true;
+                navWave.originX = slotW * idx + slotW / 2;
+                navWave.radius = 10;
+                navWave.alpha = 0.85;
+                navWave.floatOffset = -7; // يرتفع ويعوم قليلاً للأعلى ثم يستقر
+                navWave.pressedIndex = idx;
+                sound.playRipple();
+            }
+        });
+
+        function drawNavIcon(ctx, type, x, y, isActive, isCenter) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.strokeStyle = isActive || isCenter ? '#ffffff' : 'rgba(226, 232, 240, 0.72)';
+            ctx.lineWidth = isCenter ? 2.6 : 2;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+
+            if (type === 'home') {
+                ctx.beginPath();
+                ctx.moveTo(-9, -1);
+                ctx.lineTo(0, -9);
+                ctx.lineTo(9, -1);
+                ctx.moveTo(-6, -3);
+                ctx.lineTo(-6, 8);
+                ctx.lineTo(6, 8);
+                ctx.lineTo(6, -3);
+                ctx.stroke();
+            } else if (type === 'compass') {
+                ctx.beginPath();
+                ctx.arc(0, 0, 9, 0, Math.PI * 2);
+                ctx.moveTo(-3, 3);
+                ctx.lineTo(3, -3);
+                ctx.stroke();
+            } else if (type === 'plus') {
+                // دائرة متوهجة خفيفة لزر المنتصف
+                ctx.beginPath();
+                ctx.arc(0, 0, 16, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(56, 189, 248, 0.35)';
+                ctx.fill();
+                ctx.strokeStyle = '#7dd3fc';
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(-6, 0);
+                ctx.lineTo(6, 0);
+                ctx.moveTo(0, -6);
+                ctx.lineTo(0, 6);
+                ctx.strokeStyle = '#ffffff';
+                ctx.stroke();
+            } else if (type === 'chat') {
+                ctx.beginPath();
+                ctx.roundRect(-9, -7, 18, 13, 4);
+                ctx.moveTo(-4, 6);
+                ctx.lineTo(-7, 10);
+                ctx.lineTo(0, 6);
+                ctx.stroke();
+            } else if (type === 'user') {
+                ctx.beginPath();
+                ctx.arc(0, -4, 4, 0, Math.PI * 2);
+                ctx.moveTo(-8, 9);
+                ctx.quadraticCurveTo(0, 2, 8, 9);
+                ctx.stroke();
+            }
+            ctx.restore();
+        }
+
+        function animateNav() {
+            nCtx.clearRect(0, 0, navW, navH);
+
+            // تلاشي حركة العوم تدريجياً
+            navWave.floatOffset *= 0.86;
+
+            const baseTop = 22 + navWave.floatOffset * 0.4;
+            const bottomY = navH - 2;
+            const centerX = navW / 2;
+            // مقدار الانتفاخ المتدرج من الأطراف إلى المنتصف (بنسبة معقولة وأنيقة)
+            const maxBulge = 15 - navWave.floatOffset * 0.5;
+
+            nCtx.save();
+            // رسم شكل الشريط ذي الانتفاخ المتدرج من الجانبين إلى المنتصف
+            nCtx.beginPath();
+            const radius = 22;
+            nCtx.moveTo(radius, baseTop);
+
+            // منحنى سلس يبدأ من اليسار بانتفاخ خفيف ويتصاعد تدريجياً ليصل ذروته في المنتصف ثم يهبط لليمين
+            nCtx.bezierCurveTo(
+                navW * 0.25, baseTop - maxBulge * 0.25,
+                navW * 0.36, baseTop - maxBulge,
+                centerX, baseTop - maxBulge
+            );
+            nCtx.bezierCurveTo(
+                navW * 0.64, baseTop - maxBulge,
+                navW * 0.75, baseTop - maxBulge * 0.25,
+                navW - radius, baseTop
+            );
+
+            // الحواف السفلية الدائرية
+            nCtx.quadraticCurveTo(navW, baseTop, navW, baseTop + radius);
+            nCtx.lineTo(navW, bottomY - radius);
+            nCtx.quadraticCurveTo(navW, bottomY, navW - radius, bottomY);
+            nCtx.lineTo(radius, bottomY);
+            nCtx.quadraticCurveTo(0, bottomY, 0, bottomY - radius);
+            nCtx.lineTo(0, baseTop + radius);
+            nCtx.quadraticCurveTo(0, baseTop, radius, baseTop);
+            nCtx.closePath();
+
+            // تعبئة زجاجية نقية
+            const barGrad = nCtx.createLinearGradient(0, baseTop - maxBulge, 0, bottomY);
+            barGrad.addColorStop(0, 'rgba(255, 255, 255, 0.18)');
+            barGrad.addColorStop(1, 'rgba(15, 23, 42, 0.65)');
+            nCtx.fillStyle = barGrad;
+            nCtx.fill();
+
+            // تأثير تدفق الموجة للجانبين داخل الشريط عند الضغط
+            if (navWave.active) {
+                nCtx.save();
+                nCtx.clip();
+                navWave.radius += 11;
+                navWave.alpha *= 0.93;
+
+                const waveGrad = nCtx.createRadialGradient(
+                    navWave.originX, (baseTop + bottomY) / 2, Math.max(1, navWave.radius - 35),
+                    navWave.originX, (baseTop + bottomY) / 2, navWave.radius
+                );
+                waveGrad.addColorStop(0, 'rgba(56, 189, 248, 0)');
+                waveGrad.addColorStop(0.5, `rgba(125, 211, 252, ${navWave.alpha * 0.55})`);
+                waveGrad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+
+                nCtx.fillStyle = waveGrad;
+                nCtx.fillRect(0, 0, navW, navH);
+                nCtx.restore();
+
+                if (navWave.alpha < 0.02) {
+                    navWave.active = false;
+                }
+            }
+
+            // حدود زجاجية لامعة للشريط
+            nCtx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+            nCtx.lineWidth = 1.2;
+            nCtx.stroke();
+            nCtx.restore();
+
+            // رسم الأيقونات الخمس متماشية مع ارتفاع الانتفاخ
+            const slotW = navW / navItems.length;
+            navItems.forEach((item, idx) => {
+                const ix = slotW * idx + slotW / 2;
+                // حساب الارتفاع النسبي لكل أيقونة حسب قربها من المنتصف
+                const distFromCenter = Math.abs(ix - centerX) / centerX; // 0 في المنتصف، 1 في الأطراف
+                const archLift = Math.pow(1 - distFromCenter, 1.6) * (maxBulge * 0.65);
+                const itemFloat = (navWave.pressedIndex === idx) ? navWave.floatOffset * 0.7 : 0;
+                const iy = (baseTop + bottomY) / 2 - archLift + itemFloat;
+
+                drawNavIcon(nCtx, item.icon, ix, iy, activeTabIndex === idx, item.isCenter);
             });
 
-            saveState();
-            updateUI();
-            
-            // إغلاق اللودينغ وإظهار النجاح
-            document.getElementById('loadingOverlay').classList.remove('show');
-            showSuccess('🎉 أحسنت!', `لقد ربحت ${points} نقطة من مهمة: ${title}`);
-            
-            // إعادة تفعيل الزر
-            btn.disabled = false;
-
-        }, 2500); // 2.5 ثانية محاكاة
-    }
-
-    // ==========================================
-    // 6. منطق السحب (Withdraw Logic)
-    // ==========================================
-    function processWithdraw() {
-        const amountInput = document.getElementById('withdrawAmount');
-        const accountInput = document.getElementById('withdrawAccount');
-        const method = document.getElementById('withdrawMethod').value;
-        
-        const pointsToWithdraw = parseInt(amountInput.value);
-
-        // التحقق من المدخلات
-        if (!accountInput.value.trim()) {
-            alert('يرجى إدخال رقم الحساب أولاً!');
-            return;
-        }
-        if (isNaN(pointsToWithdraw) || pointsToWithdraw < CONFIG.MIN_WITHDRAW_POINTS) {
-            alert(`الحد الأدنى للسحب هو ${CONFIG.MIN_WITHDRAW_POINTS} نقطة!`);
-            return;
-        }
-        if (pointsToWithdraw > state.points) {
-            alert('ليس لديك ما يكفي من النقاط!');
-            return;
+            requestAnimationFrame(animateNav);
         }
 
-        // حساب المبلغ بالدينار
-        const usdAmount = pointsToWithdraw / CONFIG.POINTS_PER_USD;
-        const dzdAmount = usdAmount * CONFIG.USD_TO_DZD;
-
-        // محاكاة المعالجة
-        document.getElementById('loadingTitle').innerText = "جاري معالجة السحب...";
-        document.getElementById('loadingText').innerText = `تحويل ${pointsToWithdraw} نقطة إلى ${dzdAmount.toFixed(2)} دج عبر ${method === 'baridimob' ? 'BaridiMob' : 'CCP'}`;
-        document.getElementById('loadingOverlay').classList.add('show');
-
-        setTimeout(() => {
-            // خصم النقاط
-            state.points -= pointsToWithdraw;
-            
-            // إضافة للسجل
-            const now = new Date();
-            state.history.push({
-                type: 'withdraw',
-                title: `سحب عبر ${method === 'baridimob' ? 'BaridiMob' : 'CCP'}`,
-                amount: dzdAmount.toFixed(2),
-                date: now.toLocaleDateString('ar-DZ') + ' ' + now.toLocaleTimeString('ar-DZ', {hour: '2-digit', minute:'2-digit'})
-            });
-
-            saveState();
-            updateUI();
-
-            // تصفير الحقول
-            amountInput.value = '';
-            
-            // إغلاق اللودينغ وإظهار النجاح
-            document.getElementById('loadingOverlay').classList.remove('show');
-            showSuccess('💸 تم طلب السحب!', `تم تحويل ${dzdAmount.toFixed(2)} دج إلى حسابك (محاكاة). سيتم معالجتها قريباً.`);
-
-        }, 3000);
-    }
-
-    // ==========================================
-    // 7. التنقل بين التبويبات (Tabs)
-    // ==========================================
-    function switchTab(tabId, el) {
-        // إخفاء كل المحتوى
-        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-        // إزالة التنشيط من الأزرار
-        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-        
-        // تفعيل المطلوب
-        document.getElementById(`tab-${tabId}`).classList.add('active');
-        el.classList.add('active');
-    }
-
-    // ==========================================
-    // 8. النوافذ المنبثقة (Modals)
-    // ==========================================
-    function showSuccess(title, text) {
-        document.getElementById('successTitle').innerText = title;
-        document.getElementById('successText').innerText = text;
-        document.getElementById('successOverlay').classList.add('show');
-    }
-
-    function closeModal(id) {
-        document.getElementById(id).classList.remove('show');
-    }
-
-    // ==========================================
-    // 9. إعادة التعيين (Reset)
-    // ==========================================
-    function resetApp() {
-        if (confirm('هل أنت متأكد من حذف كل التقدم والبدء من الصفر؟')) {
-            localStorage.removeItem('istore_sim_state');
-            state = { points: 0, history: [] };
-            updateUI();
-            document.getElementById('withdrawAmount').value = '';
-            document.getElementById('withdrawAccount').value = '';
-        }
-    }
-
-    // تشغيل التطبيق
-    init();
-
-</script>
+        animateNav();
+    </script>
 </body>
 </html>
